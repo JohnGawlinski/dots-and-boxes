@@ -148,6 +148,7 @@ class DotsBoxesAI {
     static const double attackMax = 0.9;
     static const double attackStep = 0.05;
     static const double attackStart = 0.5;
+    static const int doubleDealMinRemaining = 4;
 
     final int level;
     final Random _random;
