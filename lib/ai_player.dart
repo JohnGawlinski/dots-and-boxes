@@ -82,61 +82,118 @@ class AiBoard {
       }
       return count;
    }
+
+   /// Lines missing in a box
+   List<AiMove> missingSides(int r, int c) {
+      final missing = <AiMove>[];
+
+      if (!_h(r,c)) missing.add(AiMove(true, r, c));
+      if (!_h(r+1,c)) missing.add(AiMove(true, r+1, c));
+      if (!_v(r,c)) missing.add(AiMove(false, r, c));
+      if (!_v(r,c+1)) missing.add(AiMove(false, r, c+1));
+
+      return missing;
+   }
+
+   /// Unclaimed boxes remaining on the board
+   int unclaimedBoxes() {
+      for (int r = 0; r < gridSize-1; r++) {
+         for (int c = 0; c < gridSize-1; c++) {
+            if (boxSidesFilled(r,c) < 4) count++;
+         }
+      }
+
+      return count;
+   }
+
+   bool givesThirdSide(AiMove move) {
+      return boxesTouching(move).any((b) => boxSidesFilled(b[0], b[1]) == 2);
+   }
+
+   AiBoard after(AiMove move) {
+      final h = Map<String, int>.from(horizontalLines);
+      final v = Map<String, int>.from(verticalLines);
+
+      if (move.horizontal) {
+         h['${move.row},${move.col}'] = 0;
+      } else {
+         v['${move.row},${move.col}'] = 0;
+      }
+
+      return AiBoard(gridSize, h, v);
+   }
+
+   int sacrificeSize(AiMove move) {
+      var sim = after(move);
+      int taken = 0;
+
+      while (true) {
+        final next = sim.availableMoves().where((m) => sim.boxesCompletedBy(m) > 0).toList();
+        
+        if (next.isEmpty) break;
+
+        taken+= sim.boxesCompletedBy(next.first);
+        sim = sim.after(next.first);
+      }
+
+      return taken;
+   }
 }
 
 /// AI levels - Previous levels build upon each other
 class DotsBoxesAI {
-   static const double attackMin = 0.2;
-   static const double attackMax = 0.9;
-   static const double attackStep = 0.05;
-   static const double attackStart = 0.5;
+    static const double attackMin = 0.2;
+    static const double attackMax = 0.9;
+    static const double attackStep = 0.05;
+    static const double attackStart = 0.5;
 
-   final int level;
-   final Random _random;
+    final int level;
+    final Random _random;
 
-   /// "AI Weight" is used to determine whether a scoring move is taken when
-   /// a random roll is above the weight. A lower threshold means a more
-   /// aggressive AI. It drops by the attackStep each pass on an attack and
-   /// rises each attack.
-   double attackThreshold == attackStart;
+    /// "AI Weight" is used to determine whether a scoring move is taken when
+    /// a random roll is above the weight. A lower threshold means a more
+    /// aggressive AI. It drops by the attackStep each pass on an attack and
+    /// rises each attack.
+    double attackThreshold == attackStart;
 
-   DotsBoxesAI({required this.level, Random? random})
+    DotsBoxesAI({required this.level, Random? random})
       : _random = random ?? Random();
 
-   /// New Game
-   void reset(){
+    /// New Game
+    void reset(){
       attackThreshold = attackStart;
-   }
+    }
 
-   AiMove? chooseMove(
+    AiMove? chooseMove(
       int gridSize,
       Map<String, int> horizontalLines,
       Map<String, int> verticalLines,
-   ) {
+    )
+    {
       final board = AiBoard(gridSize, horizontalLines, verticalLines);
       final moves = board.availableMoves();
 
       if (moves.isEmpty) return null;
 
       switch (level) {
-         case 1:
-            return level1Move(moves);
-         case 2:
-            return level2Move(moves, board);
-         case 3:
-            return level3Move(moves, board);
-         case 4:
-            return level4Move(moves, board);
+        case 1:
+          return level1Move(moves);
+        case 2:
+          return level2Move(moves, board);
+        case 3:
+          return level3Move(moves, board);
+        case 4:
+          return level4Move(moves, board);
       }
-   }
+    }
 
-   /// Level 1 - Basic Gameplay
-   AiMove level1Move(List<AiMove> moves) {
+    /// Level 1 - Basic Gameplay
+    AiMove level1Move(List<AiMove> moves) {
       return moves[_random.nextInt(moves.length)];
-   }
+    }
 
-   /// Level 2 - Score Orientation
-   AiMove level2Move(List<AiMove> moves, AiBoard board) {
+    /// Level 2 - Score Orientation
+    AiMove level2Move(List<AiMove> moves, AiBoard board) {
       final scoring = scoringMoves(moves, board);
 
       if (scoring.isNotEmpty) {
@@ -148,10 +205,10 @@ class DotsBoxesAI {
       }
 
       return level1Move(moves);
-   }
+    }
 
-   /// Level 3 - Chaining
-   AiMove level3Move(List<AiMove> moves, AiBoard board) {
+    /// Level 3 - Chaining
+    AiMove level3Move(List<AiMove> moves, AiBoard board) {
       final scoring = scoringMoves(moves, board);
       final declined = <AiMove>{};
 
@@ -177,9 +234,9 @@ class DotsBoxesAI {
       }
 
       return level2Move(remaining, board);
-   }
+    }
 
-   /// Level 4 - Sacrifice by Double-Dealing and Double-Crossing
+    /// Level 4 - Sacrifice by Double-Dealing and Double-Crossing
     AiMove level4Move(List<AiMove> moves, AiBoard board) {
         final scoring = scoringMoves(moves, board);
   
@@ -244,12 +301,13 @@ class DotsBoxesAI {
           return farLine;
         }
 
-   /// Moves that complete at least one box, with most coming first
-   List<AiMove> scoringMoves(List<AiMove> moves, AiBoard board) {
+    /// Moves that complete at least one box, with most coming first
+    List<AiMove> scoringMoves(List<AiMove> moves, AiBoard board) {
       final scoring = moves.where((m) => board.boxesCompletedBy(m) > 0).toList();
 
       scoring.sort((a,b) => board.boxesCompletedBy(b).compareTo(board.boxesCompletedBy(a)),);
 
       return scoring;
-   }
+    }
+  }
 }
