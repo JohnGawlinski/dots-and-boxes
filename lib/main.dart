@@ -199,9 +199,10 @@ class SingleplayerPage extends StatelessWidget {
                 BackMenuButton(
                   onPressed: () {
                   Navigator.pop(context);
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
