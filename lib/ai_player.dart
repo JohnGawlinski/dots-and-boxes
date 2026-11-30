@@ -55,7 +55,7 @@ class AiBoard {
       if (_h(r,c)) count++;
       if (_h(r+1,c)) count++;
       if (_v(r,c)) count++;
-      if (_v(r,c+1)) count++;
+      if (_v(r+1,c)) count++;
       return count;
    }
 
@@ -98,7 +98,7 @@ class DotsBoxesAI {
    /// a random roll is above the weight. A lower threshold means a more
    /// aggressive AI. It drops by the attackStep each pass on an attack and
    /// rises each attack.
-   double attackThreshold = attackStart;
+   double attackThreshold == attackStart;
 
    DotsBoxesAI({required this.level, Random? random})
       : _random = random ?? Random();
@@ -123,8 +123,10 @@ class DotsBoxesAI {
             return level1Move(moves);
          case 2:
             return level2Move(moves, board);
-         default:
+         case 3:
             return level3Move(moves, board);
+         case 4:
+            return level4Move(moves, board);
       }
    }
 
@@ -176,6 +178,71 @@ class DotsBoxesAI {
 
       return level2Move(remaining, board);
    }
+
+   /// Level 4 - Sacrifice by Double-Dealing and Double-Crossing
+    AiMove level4Move(List<AiMove> moves, AiBoard board) {
+        final scoring = scoringMoves(moves, board);
+  
+        if (scoring.isNotEmpty) {
+          final doubleDeal = doubleDealMove(scoring, board);
+          if (doubleDeal != null) return doubleDeal;
+
+          return level2Move(moves, board);
+        }
+  
+        final safe = moves.where((m) => !board.givesThirdSide(m)).toList();
+        if (safe.isNotEmpty) return level1Move(safe);
+
+        int smallest = 1 << 30;
+        var cheapest = <AiMove>[];
+
+        for (final move in moves) {
+          final size = board.sacrificeSize(move);
+
+          if (size < smallest) {
+            smallest = size;
+            cheapest = [move];
+          } else if (size == smallest) {
+            cheapest.add(move);
+          }
+        }
+
+        return level1Move(cheapest);
+    }
+
+    AiMove? doubleDealMove(List<AiMove> scoring, AiBoard board) {
+        for (final move in moves) {
+          if (scoring.length != 1) return null;
+
+          final take = scoring.first;
+          if (board.boxesCompletedBy(take) != 1) return null;
+
+          final touching = board.boxesTouching(take);
+          final last = touching.firstWhere((b) => board.boxSidesFilled(b[0], b[1]) == 3);
+
+          final others = touching.where((b) => b[0] != last[0] || b[1] != last[1]).toList();
+
+          if (others.isEmpty) return null;
+
+          final next = others.first;
+          if (board.boxSidesFilled(next[0], next[1]) != 2) return null;
+
+          final far = board.missingSides(next[0], next[1]).where((m) => m != take).toList();
+
+          if (far.length != 1) return null;
+
+          final farLine = far.first;
+
+          for (final box in board.boxesTouching(farLine)) {
+            if (box[0] == next[0] && box[1] == next[1]) continue;
+
+            if (board.boxSidesFilled(box[0], box[1]) >= 2) return null;
+          }
+
+          if (board.unclaimedBoxes()-2 < doubleDealMinRemaining) return null;
+
+          return farLine;
+        }
 
    /// Moves that complete at least one box, with most coming first
    List<AiMove> scoringMoves(List<AiMove> moves, AiBoard board) {
