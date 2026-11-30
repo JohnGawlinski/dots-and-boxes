@@ -97,6 +97,8 @@ class AiBoard {
 
    /// Unclaimed boxes remaining on the board
    int unclaimedBoxes() {
+
+      int count = 0;
       for (int r = 0; r < gridSize-1; r++) {
          for (int c = 0; c < gridSize-1; c++) {
             if (boxSidesFilled(r,c) < 4) count++;
