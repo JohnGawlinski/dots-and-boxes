@@ -271,38 +271,36 @@ class DotsBoxesAI {
     }
 
     AiMove? doubleDealMove(List<AiMove> scoring, AiBoard board) {
-      for (final move in moves) {
-        if (scoring.length != 1) return null;
+      if (scoring.length != 1) return null;
 
-        final take = scoring.first;
-        if (board.boxesCompletedBy(take) != 1) return null;
+      final take = scoring.first;
+      if (board.boxesCompletedBy(take) != 1) return null;
 
-        final touching = board.boxesTouching(take);
-        final last = touching.firstWhere((b) => board.boxSidesFilled(b[0], b[1]) == 3);
+      final touching = board.boxesTouching(take);
+      final last = touching.firstWhere((b) => board.boxSidesFilled(b[0], b[1]) == 3);
 
-        final others = touching.where((b) => b[0] != last[0] || b[1] != last[1]).toList();
+      final others = touching.where((b) => b[0] != last[0] || b[1] != last[1]).toList();
 
-        if (others.isEmpty) return null;
+      if (others.isEmpty) return null;
 
-        final next = others.first;
-        if (board.boxSidesFilled(next[0], next[1]) != 2) return null;
+      final next = others.first;
+      if (board.boxSidesFilled(next[0], next[1]) != 2) return null;
 
-        final far = board.missingSides(next[0], next[1]).where((m) => m != take).toList();
+      final far = board.missingSides(next[0], next[1]).where((m) => m != take).toList();
 
-        if (far.length != 1) return null;
+      if (far.length != 1) return null;
 
-        final farLine = far.first;
+      final farLine = far.first;
 
-        for (final box in board.boxesTouching(farLine)) {
-          if (box[0] == next[0] && box[1] == next[1]) continue;
+      for (final box in board.boxesTouching(farLine)) {
+        if (box[0] == next[0] && box[1] == next[1]) continue;
 
-          if (board.boxSidesFilled(box[0], box[1]) >= 2) return null;
-        }
-
-        if (board.unclaimedBoxes()-2 < doubleDealMinRemaining) return null;
-
-        return farLine;
+        if (board.boxSidesFilled(box[0], box[1]) >= 2) return null;
       }
+
+      if (board.unclaimedBoxes()-2 < doubleDealMinRemaining) return null;
+
+      return farLine;
     }
 
     /// Moves that complete at least one box, with most coming first
