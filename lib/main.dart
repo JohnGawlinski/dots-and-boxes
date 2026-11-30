@@ -179,7 +179,7 @@ class SingleplayerPage extends StatelessWidget {
               const SizedBox(height: 30),
 
               /// UPDATE AS MORE LEVELS ARE ADDED
-              for (int level = 1; level <= 3; level++)
+              for (int level = 1; level <= 8; level++)
                 MenuButton(
                   text: 'Level $level',
                   onPressed: () {
