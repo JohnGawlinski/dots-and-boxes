@@ -165,39 +165,39 @@ class SingleplayerPage extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'Select Level',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Select Level',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
 
-              const SizedBox(height: 30),
+                  const SizedBox(height: 30),
 
-              /// UPDATE AS MORE LEVELS ARE ADDED
-              for (int level = 1; level <= 8; level++)
-                MenuButton(
-                  text: 'Level $level',
+                  for (int level = 1; level <= 4; level++)
+                    MenuButton(
+                      text: 'Level $level',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => GamePage(aiLevel: level),
+                        ),
+                      );
+                    },
+                  ),
+
+
+                // Extra space before Back
+                const SizedBox(height: 35),
+
+                BackMenuButton(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => GamePage(aiLevel: level),
-                      ),
-                    );
-                  },
-                ),
-
-
-              // Extra space before Back
-              const SizedBox(height: 35),
-
-              BackMenuButton(
-                onPressed: () {
                   Navigator.pop(context);
                 },
               ),
